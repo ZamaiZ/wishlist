@@ -1,7 +1,7 @@
 import type { IconType } from 'react-icons'
 import { GenIcon } from 'react-icons/lib'
 import {
-  FaBed, FaBicycle, FaBlender, FaBook, FaCamera, FaCar, FaCouch, FaDumbbell, FaGamepad, FaGift, FaGlasses, FaHeadphones,
+  FaBed, FaBicycle, FaBlender, FaBook, FaBroom, FaCamera, FaCar, FaCouch, FaDumbbell, FaGamepad, FaGift, FaGlasses, FaHeadphones,
   FaHouse, FaKitchenSet, FaLaptop, FaMobileScreen, FaMusic, FaPaw, FaPlane, FaPumpSoap, FaSeedling, FaShirt, FaTag, FaTv,
 } from 'react-icons/fa6'
 import { GiDelicatePerfume, GiLipstick, GiPearlNecklace, GiToothbrush } from 'react-icons/gi'
@@ -19,7 +19,9 @@ export const CATEGORY_ICONS: Record<string, IconType> = {
   tag: FaTag, house: FaHouse, kitchen: FaKitchenSet, blender: FaBlender, appliance: PiWashingMachineFill, couch: FaCouch, bed: FaBed,
   laptop: FaLaptop, phone: FaMobileScreen, tv: FaTv, headphones: FaHeadphones, camera: FaCamera, game: FaGamepad,
   shirt: FaShirt, pants: PiPantsFill, shoe: PiSneakerFill, glasses: FaGlasses, jewelry: GiPearlNecklace,
-  cosmetics: GiLipstick, perfume: GiDelicatePerfume, soap: FaPumpSoap, toothbrush: GiToothbrush, swab: CottonSwab, book: FaBook, music: FaMusic, gym: FaDumbbell,
+  cosmetics: GiLipstick, perfume: GiDelicatePerfume, soap: FaPumpSoap, toothbrush: GiToothbrush, swab: CottonSwab,
+  broom: FaBroom,
+  book: FaBook, music: FaMusic, gym: FaDumbbell,
   bike: FaBicycle, car: FaCar, plane: FaPlane, paw: FaPaw, plant: FaSeedling, gift: FaGift,
 }
 
