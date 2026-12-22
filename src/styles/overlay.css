@@ -1,0 +1,38 @@
+.ov { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; }
+.ov-backdrop { position: absolute; inset: 0; background: rgba(6, 18, 14, 0.5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.ov-panel { position: relative; display: flex; flex-direction: column; min-height: 0; width: 100%; background: var(--bg); color: var(--ink); outline: none; }
+.ov-full .ov-panel { height: 100dvh; }
+.ov-confirm .ov-panel { width: min(440px, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.55); }
+.ov-head { display: flex; align-items: center; gap: 1rem; padding: max(1rem, env(safe-area-inset-top)) clamp(1rem, 4vw, 2.5rem) 0.9rem; border-bottom: 1px solid var(--line); }
+.ov-titles { flex: 1; min-width: 0; }
+.ov-titles h2 { font-size: 1.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-titles p { color: var(--muted); font-size: 0.9rem; }
+.ov-full .ov-titles h2 { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.ov-tools { display: flex; gap: 0.5rem; align-items: center; }
+.ov-x:hover { transform: rotate(90deg); }
+.ov-handle { display: none; }
+.ov-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.ov-inner { width: min(880px, 100%); margin: 0 auto; padding: 1.5rem clamp(1rem, 4vw, 2rem) 2rem; }
+.ov-foot { display: flex; align-items: center; justify-content: flex-end; gap: 0.7rem; padding: 0.8rem clamp(1rem, 4vw, 2.5rem) max(0.8rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface); }
+.ov-foot .spacer { flex: 1; min-width: 0; }
+.ov-confirm .ov-head { padding-inline: 1.3rem; border-bottom: 0; }
+.ov-confirm .ov-inner { padding: 0 1.3rem 1.3rem; }
+.ov-confirm .ov-foot { padding-inline: 1.3rem; border-radius: 0 0 18px 18px; }
+
+@media (max-width: 719px) {
+  .ov { align-items: flex-end; }
+  .ov-panel::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 50vh; background: var(--surface); }
+  .ov-full .ov-panel { height: calc(100dvh - max(10px, env(safe-area-inset-top))); border-radius: 22px 22px 0 0; }
+  .ov-confirm .ov-panel { width: 100%; max-height: 90dvh; border: 0; border-radius: 22px 22px 0 0; }
+  .ov-head { position: relative; flex: none; padding-top: 1.4rem; touch-action: none; }
+  .ov-handle { display: block; position: absolute; left: 50%; top: 8px; width: 42px; height: 5px; margin-left: -21px; border-radius: 99px; background: var(--line); }
+  .ov-titles h2 { font-size: 1.6rem; }
+  .ov-confirm .ov-foot { border-radius: 0; }
+  .ov-foot .btn { flex: 1; }
+}
+
+/* ---------- aviso ---------- */
+.toast-host { position: fixed; z-index: 120; left: 0; right: 0; bottom: max(1.4rem, env(safe-area-inset-bottom)); display: flex; justify-content: center; pointer-events: none; }
+.toast { display: flex; align-items: center; gap: 0.7rem; max-width: min(92vw, 460px); padding: 0.85rem 1.2rem; border-radius: 14px; background: var(--ink); color: var(--on-ink); font-size: 0.92rem; font-weight: 600; box-shadow: 0 24px 50px -16px rgba(0, 0, 0, 0.5); }
+.toast svg { flex: none; }
+@media (max-width: 899px) { .toast-host { bottom: calc(6.4rem + env(safe-area-inset-bottom)); } }

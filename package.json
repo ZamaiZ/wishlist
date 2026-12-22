@@ -1,0 +1,52 @@
+{
+  "name": "wishlist",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.2.0",
+    "@fontsource/dm-mono": "^5.2.0",
+    "@fontsource/instrument-serif": "^5.2.0",
+    "@supabase/supabase-js": "^2.120.1",
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-icons": "^5.7.0",
+    "react-router-dom": "^7.18.7",
+    "sharp": "^0.35.6",
+    "undici": "^8.14.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vercel/node": "^41.0.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^27.0.0",
+    "opentype.js": "^2.0.2",
+    "pg": "^8.23.1",
+    "supabase": "^3.6.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@10.34.5",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp",
+      "supabase"
+    ],
+    "overrides": {
+      "css-what": ">=8.1.0"
+    }
+  }
+}
