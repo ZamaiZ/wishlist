@@ -5,7 +5,7 @@ import {
   FaHouse, FaKitchenSet, FaLaptop, FaMobileScreen, FaMusic, FaPaw, FaPlane, FaPumpSoap, FaSeedling, FaShirt, FaTag, FaTv,
 } from 'react-icons/fa6'
 import { GiDelicatePerfume, GiLipstick, GiPearlNecklace, GiToothbrush } from 'react-icons/gi'
-import { PiPantsFill, PiSneakerFill } from 'react-icons/pi' // o que o Font Awesome 6 não tem (calça, tênis, colar, batom…)
+import { PiPantsFill, PiSneakerFill, PiWashingMachineFill } from 'react-icons/pi' // o que o Font Awesome 6 não tem (calça, tênis, colar, batom…)
 
 // nenhuma coleção tem cotonete: haste na diagonal com algodão nas duas pontas
 const CottonSwab = GenIcon({
@@ -16,7 +16,7 @@ const CottonSwab = GenIcon({
 })
 
 export const CATEGORY_ICONS: Record<string, IconType> = {
-  tag: FaTag, house: FaHouse, kitchen: FaKitchenSet, blender: FaBlender, couch: FaCouch, bed: FaBed,
+  tag: FaTag, house: FaHouse, kitchen: FaKitchenSet, blender: FaBlender, appliance: PiWashingMachineFill, couch: FaCouch, bed: FaBed,
   laptop: FaLaptop, phone: FaMobileScreen, tv: FaTv, headphones: FaHeadphones, camera: FaCamera, game: FaGamepad,
   shirt: FaShirt, pants: PiPantsFill, shoe: PiSneakerFill, glasses: FaGlasses, jewelry: GiPearlNecklace,
   cosmetics: GiLipstick, perfume: GiDelicatePerfume, soap: FaPumpSoap, toothbrush: GiToothbrush, swab: CottonSwab, book: FaBook, music: FaMusic, gym: FaDumbbell,
