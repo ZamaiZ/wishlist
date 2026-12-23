@@ -20,12 +20,13 @@ export const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
 
 const total = (items: Item[]) => items.reduce((n, i) => n + (i.price_cents ?? 0), 0)
 
-export function filterItems(items: Item[], f: { query: string; categoryId: string | 'none' | null; status: Status }): Item[] {
+/** `categoryIds` vazio não filtra; `'none'` pega os sem categoria. */
+export function filterItems(items: Item[], f: { query: string; categoryIds: string[]; status: Status }): Item[] {
   const q = plain(f.query.trim())
   return items.filter(
     (i) =>
       (f.status === 'all' || (f.status === 'bought') === !!i.purchased_at) &&
-      (f.categoryId === null || (f.categoryId === 'none' ? i.category_id === null : i.category_id === f.categoryId)) &&
+      (f.categoryIds.length === 0 || f.categoryIds.includes(i.category_id ?? 'none')) &&
       (!q || plain(`${i.title} ${i.description ?? ''}`).includes(q)),
   )
 }

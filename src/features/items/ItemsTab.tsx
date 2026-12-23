@@ -15,7 +15,7 @@ export function ItemsTab({ onNew }: { onNew: () => void }) {
   const { items, categories } = useWishlist()
   const purchase = usePurchase()
   const [openId, setOpenId] = useState<string | null>(null)
-  const [filters, setFilters] = useState<FilterState>({ query: '', categoryId: null, status: 'pending', sort: 'priority' })
+  const [filters, setFilters] = useState<FilterState>({ query: '', categoryIds: [], status: 'pending', sort: 'priority' })
 
   // só o que o usuário abriu ou fechou; o resto segue o padrão (tudo fechado)
   const [toggled, setToggled] = useState<Record<string, boolean>>({})
@@ -24,9 +24,14 @@ export function ItemsTab({ onNew }: { onNew: () => void }) {
 
   const searching = filters.query.trim() !== ''
 
-  // categoria filtrada foi excluída: volta para "Tudo"
-  const categoryId = filters.categoryId && filters.categoryId !== 'none' && !categories.some((c) => c.id === filters.categoryId) ? null : filters.categoryId
-  const filtered = filterItems(items, { query: filters.query, categoryId, status: filters.status })
+  // categoria filtrada foi excluída: sai do filtro
+  const categoryIds = filters.categoryIds.filter((id) => id === 'none' || categories.some((c) => c.id === id))
+  const filtered = filterItems(items, { query: filters.query, categoryIds, status: filters.status })
+  const counts: Record<string, number> = {}
+  for (const i of filterItems(items, { query: '', categoryIds: [], status: filters.status })) {
+    const id = i.category_id ?? 'none'
+    counts[id] = (counts[id] ?? 0) + 1
+  }
   const shown = filters.status === 'bought' ? byPurchase(filtered) : sortItems(filtered, filters.sort)
 
   const row = (item: Item) => (
@@ -57,8 +62,9 @@ export function ItemsTab({ onNew }: { onNew: () => void }) {
     <div className="ledger">
       <div className="ledger-list">
         <Filters
-          value={{ ...filters, categoryId }}
+          value={{ ...filters, categoryIds }}
           categories={categories}
+          counts={counts}
           hasUncategorized={items.some((i) => !i.category_id)}
           onChange={(p) => setFilters((f) => ({ ...f, ...p }))}
         />
@@ -72,7 +78,7 @@ export function ItemsTab({ onNew }: { onNew: () => void }) {
           groupByCategory(shown, categories).map((g) => {
             const id = g.category?.id ?? 'none'
             // na busca ou com uma categoria filtrada já abre, para o resultado não ficar escondido; essas escolhas ficam à parte
-            const focused = searching || categoryId !== null
+            const focused = searching || categoryIds.length > 0
             const key = focused ? `foco:${id}` : id
             const open = toggled[key] ?? focused
             return (

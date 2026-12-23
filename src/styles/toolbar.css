@@ -1,0 +1,72 @@
+/* ---------- barra dos itens ---------- */
+/* a largura da busca aberta é calculada a partir desta linha (cqw) */
+.tb-row { container-type: inline-size; position: relative; z-index: 15; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.tb-actions { display: flex; align-items: center; gap: 6px; }
+.tb-slot { position: relative; flex: none; width: 44px; height: 44px; }
+
+.segmented.tb-status button { position: relative; }
+.segmented.tb-status button[aria-pressed='true'] { background: none; box-shadow: none; }
+.segmented.tb-status button > span:last-child { position: relative; white-space: nowrap; }
+
+.tb-btn { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); transition: color 0.2s ease, border-color 0.25s ease, background-color 0.25s ease, transform 0.25s var(--ease); }
+.tb-btn:active { transform: scale(0.92); }
+.tb-btn.is-active { border-color: var(--butter); background: var(--soft); color: var(--ink); }
+@media (hover: hover) { .tb-btn:hover { color: var(--ink); transform: translateY(-2px); } }
+.tb-ico { display: grid; place-items: center; }
+.tb-badge, .tb-dot { position: absolute; border: 2px solid var(--bg); border-radius: 99px; background: var(--butter); color: var(--on-butter); }
+.tb-badge { top: -7px; right: -7px; display: grid; place-items: center; min-width: 21px; height: 21px; padding: 0 0.3rem; font-size: 0.68rem; font-weight: 800; }
+.tb-dot { top: -3px; right: -3px; width: 11px; height: 11px; }
+
+/* ---------- busca que expande ---------- */
+/* ancorada à direita: cresce para a esquerda, por cima da situação, sem empurrar os botões */
+.tb-search { position: absolute; top: 0; right: 0; z-index: 2; display: flex; align-items: center; width: 44px; height: 44px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); transition: width 0.45s cubic-bezier(0.34, 1.25, 0.5, 1), border-color 0.25s ease, box-shadow 0.25s ease; }
+.tb-search.is-open { width: min(320px, calc(100cqw - var(--after) * 50px)); }
+.tb-search.is-open:focus-within { border-color: var(--butter); box-shadow: 0 0 0 3px color-mix(in srgb, var(--butter) 30%, transparent), var(--lift); }
+.tb-lens, .tb-clear { flex: none; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; background: none; color: var(--muted); transition: color 0.2s ease; }
+.tb-search.is-open .tb-lens { color: var(--accent-text); }
+.tb-lens:hover, .tb-clear:hover { color: var(--ink); }
+.tb-lens:focus-visible, .tb-clear:focus-visible { outline-offset: -4px; border-radius: 12px; }
+.tb-search input { flex: 1; min-width: 0; width: 0; height: 100%; padding: 0; border: 0; outline: none; background: none; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+.tb-search.is-open input { opacity: 1; pointer-events: auto; transition-delay: 0.1s; }
+.tb-search input::-webkit-search-cancel-button { display: none; }
+.tb-clear { width: 38px; }
+
+/* ---------- categorias marcadas ---------- */
+.tb-active { overflow: hidden; margin-top: -0.3rem; }
+.tb-active .chips { flex-wrap: wrap; overflow: visible; padding-top: 0.3rem; }
+.chip.tb-chip { color: var(--ink); background: var(--soft); border-color: transparent; }
+.tb-chip-x { color: var(--muted); font-size: 0.75rem; }
+
+/* ---------- menus ---------- */
+.pk { position: relative; }
+.pk-pop { position: absolute; top: calc(100% + 10px); right: 0; z-index: 20; display: flex; flex-direction: column; width: 264px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: 0 30px 60px -20px rgba(var(--shadow-rgb), 0.55); transform-origin: top right; outline: none; }
+.pk-pop.is-wide { width: 490px; max-width: calc(100cqw - 2px); }
+.pk-title { flex: none; padding: 0.85rem 1rem 0.35rem; font-family: var(--font-display); font-style: italic; font-size: 1.35rem; line-height: 1.1; }
+.pk-list { display: grid; align-content: start; gap: 2px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px; }
+.pk-list.is-grid { grid-template-columns: 1fr 1fr; }
+.pk-item { display: flex; align-items: center; gap: 0.7rem; min-width: 0; min-height: 46px; padding: 0 0.6rem 0 0.4rem; border: 0; border-radius: 12px; background: none; color: var(--muted); font-weight: 600; font-size: 0.9rem; text-align: left; }
+.pk-item:hover, .pk-item:focus-visible { background: var(--soft); color: var(--ink); }
+.pk-item:focus-visible { outline-offset: -2px; }
+.pk-item[aria-checked='true'] { color: var(--ink); background: color-mix(in srgb, var(--butter) 14%, transparent); }
+.pk-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--soft); font-size: 0.95rem; transition: background-color 0.3s ease, color 0.3s ease, transform 0.4s var(--ease); }
+.pk-item:hover .pk-ico { transform: scale(1.08) rotate(-5deg); }
+.pk-item[aria-checked='true'] .pk-ico { background: var(--butter); color: var(--on-butter); }
+.pk-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-hint { flex: none; font-size: 0.74rem; color: var(--muted); }
+.pk-check { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid var(--line); border-radius: 50%; transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.3s var(--ease); }
+.pk-check svg { width: 16px; height: 16px; fill: none; stroke: var(--on-butter); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pk-item[aria-checked='true'] .pk-check { background: var(--butter); border-color: var(--butter); transform: scale(1.08); }
+.pk-foot { flex: none; display: flex; justify-content: flex-end; gap: 0.5rem; padding: 0.6rem; border-top: 1px solid var(--line); }
+
+/* folha do celular: linhas maiores */
+.pk-sheet .pk-list { padding: 0; overflow: visible; }
+.pk-sheet .pk-item { min-height: 58px; gap: 0.9rem; padding: 0 0.8rem 0 0.6rem; font-size: 1rem; border-radius: 16px; }
+.pk-sheet .pk-ico { width: 42px; height: 42px; font-size: 1.1rem; }
+.pk-sheet .pk-check { width: 26px; height: 26px; }
+
+@media (max-width: 719px) {
+  .segmented.tb-status { flex: 1; min-width: 0; justify-self: stretch; }
+  .segmented.tb-status button { flex: 1; min-width: 0; padding: 0 0.25rem; font-size: 0.8rem; }
+  .tb-search.is-open { width: calc(100cqw - var(--after) * 50px); }
+  .pk-list.is-grid { grid-template-columns: minmax(0, 1fr); }
+}

@@ -13,11 +13,6 @@
 
 /* ---------- filtros e escolhas ---------- */
 .filters { display: grid; gap: 0.8rem; margin-bottom: 1.5rem; min-width: 0; }
-.filter-row { display: flex; gap: 0.6rem; }
-.search, .sort { position: relative; display: flex; align-items: center; }
-.search { flex: 1; min-width: 0; }
-.search svg, .sort svg { position: absolute; left: 0.85rem; color: var(--muted); pointer-events: none; }
-.search input, .sort select { width: 100%; min-height: 46px; padding: 0 0.8rem 0 2.5rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .segmented { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: var(--soft); justify-self: start; }
 .segmented button { min-height: 36px; padding: 0 0.95rem; border: 0; border-radius: 8px; background: none; color: var(--muted); font-weight: 700; font-size: 0.85rem; transition: background-color 0.25s ease, color 0.25s ease; }
 .segmented button[aria-pressed='true'] { background: var(--surface); color: var(--ink); box-shadow: 0 4px 10px -6px rgba(var(--shadow-rgb), 0.6); }
@@ -26,7 +21,6 @@
 .chip { display: inline-flex; flex: none; align-items: center; gap: 0.45rem; min-height: 38px; padding: 0 0.85rem; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--muted); font-weight: 600; font-size: 0.85rem; white-space: nowrap; transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s var(--ease); }
 .chip:active { transform: scale(0.95); }
 .chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
-@media (min-width: 900px) { .filters .chips { flex-wrap: wrap; overflow: visible; } }
 .pick { margin: 0; padding: 0; border: 0; min-width: 0; }
 .pick legend { margin-bottom: 0.45rem; padding: 0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
 

@@ -21,7 +21,7 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
   const { items, categories } = useWishlist()
   const toast = useToast()
   const [status, setStatus] = useState<Status>('all')
-  const of = (s: Status) => filterItems(items ?? [], { query: '', categoryId: null, status: s })
+  const of = (s: Status) => filterItems(items ?? [], { query: '', categoryIds: [], status: s })
   const chosen = of(status)
   const fileName = `wishlist-${today()}.md`
 
