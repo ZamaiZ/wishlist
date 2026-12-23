@@ -71,9 +71,10 @@ export function ItemsTab({ onNew }: { onNew: () => void }) {
         ) : (
           groupByCategory(shown, categories).map((g) => {
             const id = g.category?.id ?? 'none'
-            // na busca tudo abre, para nenhum resultado ficar escondido; as escolhas da busca ficam à parte
-            const key = searching ? `busca:${id}` : id
-            const open = toggled[key] ?? searching
+            // na busca ou com uma categoria filtrada já abre, para o resultado não ficar escondido; essas escolhas ficam à parte
+            const focused = searching || categoryId !== null
+            const key = focused ? `foco:${id}` : id
+            const open = toggled[key] ?? focused
             return (
               <CategoryGroup key={id} group={g} open={open} onToggle={() => setToggled((t) => ({ ...t, [key]: !open }))}>
                 {g.items.map(row)}
