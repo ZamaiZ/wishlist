@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { FaHeart, FaMagnifyingGlass, FaPlus } from 'react-icons/fa6'
 import { useWishlist } from '../../hooks/useWishlist'
-import { formatBRL } from '../../lib/format'
-import { byPurchase, filterItems, groupByCategory, NO_CATEGORY, receipt, sortItems } from '../../lib/wishlist'
-import { Reveal } from '../../motion/Reveal'
+import { byPurchase, filterItems, groupByCategory, receipt, sortItems } from '../../lib/wishlist'
 import type { Item } from '../../types'
 import { EmptyState } from '../ui'
+import { CategoryGroup } from './CategoryGroup'
 import { Filters, type FilterState } from './Filters'
 import { ItemRow } from './ItemRow'
 import { ItemViewer } from './ItemViewer'
@@ -18,7 +17,12 @@ export function ItemsTab({ onNew }: { onNew: () => void }) {
   const [openId, setOpenId] = useState<string | null>(null)
   const [filters, setFilters] = useState<FilterState>({ query: '', categoryId: null, status: 'pending', sort: 'priority' })
 
+  // só o que o usuário abriu ou fechou; o resto segue o padrão (primeira categoria aberta)
+  const [toggled, setToggled] = useState<Record<string, boolean>>({})
+
   if (!items || !categories) return null
+
+  const searching = filters.query.trim() !== ''
 
   // categoria filtrada foi excluída: volta para "Tudo"
   const categoryId = filters.categoryId && filters.categoryId !== 'none' && !categories.some((c) => c.id === filters.categoryId) ? null : filters.categoryId
@@ -65,15 +69,17 @@ export function ItemsTab({ onNew }: { onNew: () => void }) {
         ) : filters.status === 'bought' ? (
           <ul className="rows">{shown.map(row)}</ul>
         ) : (
-          groupByCategory(shown, categories).map((g) => (
-            <section key={g.category?.id ?? 'none'} className="group">
-              <Reveal as="header" className="group-head">
-                <h2>{g.category?.name ?? NO_CATEGORY}</h2>
-                <span className="mono">{formatBRL(g.totalCents)}</span>
-              </Reveal>
-              <ul className="rows">{g.items.map(row)}</ul>
-            </section>
-          ))
+          groupByCategory(shown, categories).map((g, index) => {
+            const id = g.category?.id ?? 'none'
+            // na busca tudo abre, para nenhum resultado ficar escondido; as escolhas da busca ficam à parte
+            const key = searching ? `busca:${id}` : id
+            const open = toggled[key] ?? (searching || index === 0)
+            return (
+              <CategoryGroup key={id} group={g} open={open} onToggle={() => setToggled((t) => ({ ...t, [key]: !open }))}>
+                {g.items.map(row)}
+              </CategoryGroup>
+            )
+          })
         )}
       </div>
       <aside className="ledger-aside">

@@ -41,6 +41,29 @@
 .group-head h2 { font-size: 1.75rem; font-style: italic; }
 .group-head span { color: var(--muted); font-size: 0.82rem; }
 .group-empty { padding: 0.9rem 0; }
+/* categoria recolhível */
+.group.is-collapsible { margin-bottom: 0.7rem; transition: margin 0.45s var(--ease); }
+.group.is-collapsible.is-open { margin-bottom: 1.8rem; }
+.is-collapsible .group-head { display: block; padding-bottom: 0; border-bottom-color: var(--line); transition: border-color 0.3s ease; }
+.is-collapsible.is-open .group-head { border-bottom-color: var(--ink); }
+.group-toggle { display: flex; align-items: center; gap: 0.85rem; width: 100%; padding: 0.65rem 0; border: 0; border-radius: 10px; background: none; font: inherit; letter-spacing: inherit; text-align: left; }
+.group-toggle .group-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--soft); color: var(--muted); font-size: 1.05rem; transition: background-color 0.3s ease, color 0.3s ease, transform 0.4s var(--ease); }
+.is-open .group-toggle .group-icon { background: var(--butter); color: var(--on-butter); }
+.group-toggle:active .group-icon { transform: scale(0.9); }
+.group-toggle .group-title { flex: 1; min-width: 0; display: grid; gap: 0.15rem; }
+.group-toggle .group-name { overflow-wrap: anywhere; color: var(--ink); font-size: inherit; }
+.group-toggle small { color: var(--muted); font: 500 0.78rem/1.3 var(--font-body); font-style: normal; letter-spacing: 0; }
+.group-toggle .group-total { flex: none; color: var(--muted); font-size: 0.82rem; font-style: normal; letter-spacing: 0; transition: color 0.3s ease; }
+.is-open .group-toggle .group-total { color: var(--ink); }
+.group-chevron { flex: none; color: var(--muted); font-size: 0.8rem; transition: transform 0.45s var(--ease), color 0.2s ease; }
+.is-open .group-chevron { transform: rotate(180deg); }
+@media (hover: hover) {
+  .group-toggle:hover .group-icon { transform: scale(1.08) rotate(-4deg); }
+  .group-toggle:hover .group-chevron { color: var(--ink); }
+}
+/* a folga lateral evita cortar o contorno de foco das linhas */
+.group-body { overflow: hidden; margin: 0 -4px; }
+.group-body .rows { padding: 2px 4px; }
 .rows { margin: 0; padding: 0; list-style: none; }
 .row { display: flex; align-items: center; gap: 0.6rem; border-bottom: 1px dashed var(--line); }
 .row-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.85rem; padding: 0.7rem 0; border: 0; background: none; text-align: left; transition: padding 0.3s var(--ease); }
