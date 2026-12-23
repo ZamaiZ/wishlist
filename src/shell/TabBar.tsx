@@ -28,9 +28,8 @@ export function TabBar({ email, onPassword, onSignOut }: Props) {
       >
         {NAV.map(({ to, label, Icon, end }) => (
           <Reveal key={to} y={10}>
-            <NavLink to={to} end={end} className="tab">
+            <NavLink to={to} end={end} className="tab" aria-label={label}>
               <Icon aria-hidden="true" />
-              <span>{label}</span>
             </NavLink>
           </Reveal>
         ))}
@@ -38,9 +37,7 @@ export function TabBar({ email, onPassword, onSignOut }: Props) {
           <button type="button" className="tab" aria-haspopup="dialog" aria-expanded={open} aria-label="Conta e preferências" onClick={() => setOpen(true)}>
             <span className="avatar avatar-sm" aria-hidden="true">
               {initials(email)}
-            </span>
-            <span>Conta</span>
-          </button>
+            </span>          </button>
         </Reveal>
       </motion.nav>
 
