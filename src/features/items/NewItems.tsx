@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { FaClone, FaPlus, FaRotateLeft, FaTrash } from 'react-icons/fa6'
-import { MAX_DRAFTS, publishDrafts, stateOf, type ItemDraft, type useDraftItems } from '../../hooks/useDraftItems'
+import { FaClone, FaRotateLeft, FaTrash } from 'react-icons/fa6'
+import { hasContent, MAX_DRAFTS, publishDrafts, stateOf, type ItemDraft, type useDraftItems } from '../../hooks/useDraftItems'
 import { useWishlist } from '../../hooks/useWishlist'
 import { insertItems } from '../../lib/api'
 import { isHttpUrl } from '../../lib/imageUpload'
@@ -13,6 +13,7 @@ import { Tray, type TrayStatus } from './sheet/Tray'
 type Props = { open: boolean; onClose: () => void; d: ReturnType<typeof useDraftItems> }
 
 function trayStatus(x: ItemDraft): TrayStatus {
+  if (!hasContent(x)) return 'empty'
   const link = x.sourceUrl.trim()
   if (x.images.some((i) => i.status === 'error') || (link && !isHttpUrl(link))) return 'error'
   const state = stateOf(x)
@@ -73,6 +74,14 @@ export function NewItems({ open, onClose, d }: Props) {
         canClose={() => !publishing}
         title="Novo desejo"
         variant="drawer"
+        head={
+          <Tray
+            items={d.drafts.map((x, i) => ({ id: x.id, label: x.title.trim() || `Item ${i + 1}`, cover: x.images.find((img) => img.status !== 'error')?.preview, status: trayStatus(x) }))}
+            selected={active.id}
+            onSelect={setActiveId}
+            onAdd={d.drafts.length < MAX_DRAFTS ? d.addCard : undefined}
+          />
+        }
         footer={
           <>
             <button type="button" className="icon-btn" aria-label="Duplicar item" title="Duplicar" disabled={pristine || d.drafts.length >= MAX_DRAFTS} onClick={() => d.duplicate(active.id)}>
@@ -83,23 +92,12 @@ export function NewItems({ open, onClose, d }: Props) {
             </button>
             <span className="spacer" />
             <span className="sh-hint">Ctrl + Enter</span>
-            <button type="button" className="btn btn-ghost" disabled={d.drafts.length >= MAX_DRAFTS} onClick={d.addCard}>
-              <FaPlus aria-hidden="true" /> Outro
-            </button>
             <button type="button" className="btn btn-primary" disabled={publishing || !categories || ready === 0 || uploading > 0} onClick={() => void publish()}>
               {publishing ? 'Salvando…' : uploading > 0 ? 'Enviando…' : ready > 1 ? `Salvar ${ready}` : 'Salvar'}
             </button>
           </>
         }
       >
-        {many && (
-          <Tray
-            items={d.drafts.map((x, i) => ({ id: x.id, label: x.title.trim() || `Item ${i + 1}`, cover: x.images.find((img) => img.status !== 'error')?.preview, status: trayStatus(x) }))}
-            selected={active.id}
-            onSelect={setActiveId}
-            onAdd={d.drafts.length < MAX_DRAFTS ? d.addCard : undefined}
-          />
-        )}
         {d.restored && !pristine && (
           <div className="notice restore">
             <FaRotateLeft aria-hidden="true" />

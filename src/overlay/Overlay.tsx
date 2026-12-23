@@ -16,6 +16,8 @@ export type OverlayProps = {
   /** `full` ocupa a tela; `drawer` é a gaveta à direita; `confirm` é um painel pequeno. No celular todos sobem de baixo. */
   variant?: 'full' | 'drawer' | 'confirm'
   tools?: ReactNode
+  /** Ocupa o lugar do título no cabeçalho; o `title` continua valendo para leitor de tela. */
+  head?: ReactNode
   footer?: ReactNode
   /** Devolver `false` segura o overlay (quem chama mostra a pergunta). Vale para voltar, Esc, X, fundo e arraste. */
   canClose?: () => boolean
@@ -28,7 +30,7 @@ export function Overlay({ open, ...rest }: OverlayProps) {
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
-function Panel({ onClose, title, subtitle, variant = 'full', tools, footer, canClose, children }: Omit<OverlayProps, 'open'>) {
+function Panel({ onClose, title, subtitle, variant = 'full', tools, head, footer, canClose, children }: Omit<OverlayProps, 'open'>) {
   const ref = useRef<HTMLDivElement>(null)
   const controls = useDragControls()
   const reduced = useReducedMotion() ?? false
@@ -46,7 +48,7 @@ function Panel({ onClose, title, subtitle, variant = 'full', tools, footer, canC
   // só a alça e o cabeçalho arrastam: o conteúdo continua rolando normalmente
   const startDrag = (e: PointerEvent) => {
     if (!phone && e.pointerType === 'mouse') return
-    if ((e.target as HTMLElement).closest('button, a, input')) return
+    if ((e.target as HTMLElement).closest('button, a, input, .tray')) return
     controls.start(e)
   }
   const onDragEnd = (_: unknown, info: PanInfo) => {
@@ -80,10 +82,19 @@ function Panel({ onClose, title, subtitle, variant = 'full', tools, footer, canC
       >
         <header className="ov-head" onPointerDown={startDrag}>
           <span className="ov-handle" aria-hidden="true" />
-          <Reveal className="ov-titles" y={12}>
-            <h2 id={titleId}>{title}</h2>
-            {subtitle && <p>{subtitle}</p>}
-          </Reveal>
+          {head ? (
+            <div className="ov-custom">
+              <h2 id={titleId} className="sr-only">
+                {title}
+              </h2>
+              {head}
+            </div>
+          ) : (
+            <Reveal className="ov-titles" y={12}>
+              <h2 id={titleId}>{title}</h2>
+              {subtitle && <p>{subtitle}</p>}
+            </Reveal>
+          )}
           <div className="ov-tools">
             {tools}
             <button type="button" className="icon-btn ov-x" aria-label="Fechar" title="Fechar (Esc)" onClick={close}>

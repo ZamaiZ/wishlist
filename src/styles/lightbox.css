@@ -1,0 +1,26 @@
+/* ---------- visualizador de fotos (sempre escuro, nos dois temas) ---------- */
+.lb { position: fixed; inset: 0; z-index: 90; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; color: #ece6d0; outline: none; overflow: hidden; }
+.lb-bg { position: absolute; inset: 0; background: rgba(5, 13, 10, 0.96); }
+.lb-top { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: max(0.8rem, env(safe-area-inset-top)) max(0.9rem, env(safe-area-inset-right)) 0.6rem max(1.1rem, env(safe-area-inset-left)); }
+.lb-count { font: 500 0.85rem var(--font-mono); letter-spacing: 0.04em; }
+.lb-btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid rgba(236, 230, 208, 0.18); border-radius: 50%; background: rgba(236, 230, 208, 0.08); color: inherit; transition: background-color 0.2s ease, transform 0.2s var(--ease); }
+.lb-btn:hover:not(:disabled) { background: rgba(236, 230, 208, 0.18); }
+.lb-btn:active:not(:disabled) { scale: 0.92; }
+.lb-btn:disabled { opacity: 0.25; }
+
+/* o palco cuida dos próprios gestos; sem isto o navegador rolaria ou ampliaria a página */
+.lb-stage { position: relative; z-index: 1; min-height: 0; touch-action: none; cursor: zoom-in; }
+.lb-stage.is-zoomed { cursor: grab; }
+.lb-stage.is-zoomed:active { cursor: grabbing; }
+.lb-layer { position: absolute; inset: 0; }
+.lb-slide { position: absolute; top: 0; width: 100%; height: 100%; }
+.lb-slide img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.lb-arrow { position: absolute; top: 50%; z-index: 2; margin-top: -22px; }
+.lb-arrow.is-prev { left: 1rem; }
+.lb-arrow.is-next { right: 1rem; }
+@media (hover: none) { .lb-arrow { display: none; } }
+
+.lb-strip { position: relative; z-index: 2; display: flex; justify-content: safe center; gap: 0.5rem; min-height: 1rem; padding: 0.7rem 1rem max(0.9rem, env(safe-area-inset-bottom)); overflow-x: auto; scrollbar-width: none; }
+.lb-strip button { flex: none; width: 52px; height: 52px; padding: 0; overflow: hidden; border: 2px solid transparent; border-radius: 12px; background: rgba(236, 230, 208, 0.08); opacity: 0.5; transition: opacity 0.25s ease, border-color 0.25s ease, transform 0.25s var(--ease); }
+.lb-strip button[aria-pressed='true'] { border-color: #f0c653; opacity: 1; transform: translateY(-3px); }
+.lb-strip img { width: 100%; height: 100%; object-fit: cover; }

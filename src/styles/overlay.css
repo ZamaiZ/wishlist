@@ -10,6 +10,7 @@
 .ov-titles h2 { font-size: 1.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ov-titles p { color: var(--muted); font-size: 0.9rem; }
 .ov-full .ov-titles h2 { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.ov-custom { flex: 1; min-width: 0; }
 .ov-tools { display: flex; gap: 0.5rem; align-items: center; }
 .ov-x:hover { transform: rotate(90deg); }
 .ov-handle { display: none; }

@@ -81,6 +81,8 @@
 .is-uploading .tray-badge, .is-skipped .tray-badge { color: var(--ink); }
 .tray-add { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 1.5px dashed var(--line); border-radius: 50%; background: none; color: var(--muted); }
 .tray-add:hover { border-color: var(--butter); color: var(--ink); }
+/* no cabeçalho do drawer, no lugar do título */
+.ov-custom .tray { position: static; margin: 0; padding: 1px; border: 0; background: none; }
 
 .sh-hint { color: var(--muted); font-size: 0.74rem; white-space: nowrap; }
 .sh-all { display: block; margin: 0.9rem auto 0; }
