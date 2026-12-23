@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react'
-import { FaCamera, FaCheck, FaCircleExclamation, FaLink, FaPaste, FaPlus, FaSpinner, FaStar, FaTriangleExclamation, FaXmark } from 'react-icons/fa6'
+import { FaCamera, FaCheck, FaCircleExclamation, FaLink, FaPaste, FaPlus, FaSpinner, FaStar, FaTag, FaTriangleExclamation, FaXmark } from 'react-icons/fa6'
 import { MAX_IMAGES, type DraftImage } from '../../../hooks/useDraftItems'
 import { PHONE, useMedia } from '../../../hooks/useMedia'
 import { ACCEPTED_IMAGE_TYPES, isHttpUrl } from '../../../lib/imageUpload'
 import { Reveal } from '../../../motion/Reveal'
 import { PRIORITIES, type Category, type Priority } from '../../../types'
 import { iconOf } from '../../categories/icons'
+import { NO_CATEGORY } from '../../../lib/wishlist'
 import { PriceInput } from '../PriceInput'
+import { Picker, type Option } from '../toolbar/Picker'
 import { imagesOf, readClipboardImage, routePaste } from './paste'
 import { useLinkPreview } from './useLinkPreview'
 import '../../../styles/sheet.css'
@@ -38,13 +40,13 @@ export function ItemSheet({ id, value, images, categories, onChange, onFiles, on
   const root = useRef<HTMLDivElement>(null)
   const file = useRef<HTMLInputElement>(null)
   const name = useRef<HTMLInputElement>(null)
-  const chips = useRef<HTMLDivElement>(null)
   const [over, setOver] = useState(false)
   const [paste, setPaste] = useState<'idle' | 'ok' | 'empty'>('idle')
   const link = value.sourceUrl.trim()
   const badLink = link !== '' && !isHttpUrl(link)
   // categoria excluída em outro aparelho aparece como "Sem categoria"
-  const selected = categories.some((c) => c.id === value.categoryId) ? value.categoryId : null
+  const selected = categories.find((c) => c.id === value.categoryId)?.id ?? 'none'
+  const options: Option[] = [{ id: 'none', label: NO_CATEGORY, Icon: FaTag }, ...categories.map((c) => ({ id: c.id, label: c.name, Icon: iconOf(c.icon) }))]
   const full = images.length >= MAX_IMAGES
   const cover = images[0]
   const preview = useLinkPreview(id, { value, images, onChange, onUrl })
@@ -107,13 +109,6 @@ export function ItemSheet({ id, value, images, categories, onChange, onFiles, on
     // na abertura quem foca é o diálogo (pelo `data-autofocus`), que guarda para onde devolver o foco depois
     if (name.current?.closest('.ov-panel')?.contains(document.activeElement)) name.current.focus({ preventScroll: true })
   }, [autoFocus])
-
-  // nas duas linhas roláveis do celular, a categoria escolhida fica à vista
-  useEffect(() => {
-    const box = chips.current
-    const on = box?.querySelector<HTMLElement>('[aria-pressed="true"]')
-    if (box && on) box.scrollLeft = Math.max(0, on.offsetLeft - box.clientWidth / 2 + on.clientWidth / 2)
-  }, [])
 
   useEffect(() => {
     if (paste === 'idle') return
@@ -275,23 +270,15 @@ export function ItemSheet({ id, value, images, categories, onChange, onFiles, on
                 : ''}
       </p>
 
-      <Reveal>
-        <fieldset className="sh-set" data-field="category">
-          <legend className="sr-only">Categoria</legend>
-          <div ref={chips} className="sh-chips">
-            <button type="button" className="chip" aria-pressed={selected === null} onClick={() => onChange({ categoryId: null })}>
-              Sem categoria
-            </button>
-            {categories.map((c) => {
-              const Icon = iconOf(c.icon)
-              return (
-                <button key={c.id} type="button" className="chip" aria-pressed={selected === c.id} onClick={() => onChange({ categoryId: c.id })}>
-                  <Icon aria-hidden="true" /> {c.name}
-                </button>
-              )
-            })}
-          </div>
-        </fieldset>
+      <Reveal data-field="category">
+        <Picker
+          field
+          title="Categoria"
+          Icon={options.find((o) => o.id === selected)!.Icon}
+          options={options}
+          selected={[selected]}
+          onChange={([id]) => onChange({ categoryId: id === 'none' ? null : id })}
+        />
       </Reveal>
 
       <Reveal>

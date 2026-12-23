@@ -1,9 +1,11 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
 import type { IconType } from 'react-icons'
+import { FaChevronDown } from 'react-icons/fa6'
 import { useBackClose } from '../../../hooks/useBackClose'
 import { PHONE, useMedia } from '../../../hooks/useMedia'
 import { Overlay } from '../../../overlay/Overlay'
+import '../../../styles/toolbar.css'
 
 export type Option = { id: string; label: string; Icon: IconType; hint?: number }
 
@@ -16,14 +18,16 @@ type Props = {
   multiple?: boolean
   badge?: number
   dot?: boolean
+  /** Botão largo com o nome da escolha (formulários), no lugar do botão de ícone. */
+  field?: boolean
   onChange: (selected: string[]) => void
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const ITEMS = '[role^="menuitem"]'
 
-/** Botão de ícone que abre uma lista: popover no desktop, folha que sobe de baixo no celular. */
-export function Picker({ title, Icon, options, selected, multiple = false, badge = 0, dot = false, onChange }: Props) {
+/** Botão que abre uma lista: popover no desktop, folha que sobe de baixo no celular. */
+export function Picker({ title, Icon, options, selected, multiple = false, badge = 0, dot = false, field = false, onChange }: Props) {
   const phone = useMedia(PHONE)
   const reduced = useReducedMotion() ?? false
   const [open, setOpen] = useState(false)
@@ -42,7 +46,9 @@ export function Picker({ title, Icon, options, selected, multiple = false, badge
 
   const show = () => {
     const bottom = trigger.current!.getBoundingClientRect().bottom
-    setRoom(Math.max(260, window.innerHeight - bottom - 24))
+    // dentro de um painel a lista para antes do rodapé dele
+    const floor = trigger.current!.closest('.ov-body')?.getBoundingClientRect().bottom ?? window.innerHeight
+    setRoom(Math.max(260, floor - bottom - 24))
     setDraft(selected)
     setOpen(true)
   }
@@ -57,6 +63,9 @@ export function Picker({ title, Icon, options, selected, multiple = false, badge
     const items = list.current?.querySelectorAll<HTMLElement>(ITEMS)
     const current = list.current?.querySelector<HTMLElement>('[data-autofocus]')
     ;(current ?? items?.[0])?.focus({ preventScroll: true })
+    // a escolha atual fica à vista, sem rolar a página
+    const box = list.current
+    if (box && current) box.scrollTop = current.offsetTop - box.offsetTop - (box.clientHeight - current.offsetHeight) / 2
     const outside = (e: PointerEvent) => !root.current?.contains(e.target as Node) && close(false)
     document.addEventListener('pointerdown', outside)
     return () => document.removeEventListener('pointerdown', outside)
@@ -96,7 +105,7 @@ export function Picker({ title, Icon, options, selected, multiple = false, badge
   }
 
   const content = (
-    <div ref={list} role="menu" aria-label={title} className={`pk-list ${multiple && options.length > 8 ? 'is-grid' : ''}`}>
+    <div ref={list} role="menu" aria-label={title} className={`pk-list ${(multiple || field) && options.length > 8 ? 'is-grid' : ''}`}>
       {options.map((o, i) => {
         const checked = draft.includes(o.id)
         return (
@@ -145,8 +154,33 @@ export function Picker({ title, Icon, options, selected, multiple = false, badge
     </>
   )
 
+  const chosen = options.find((o) => o.id === selected[0])
+
   return (
-    <div ref={root} className="pk" onKeyDown={onKeyDown} onBlur={onBlur}>
+    <div ref={root} className={`pk ${field ? 'is-field' : ''}`} onKeyDown={onKeyDown} onBlur={onBlur}>
+      {field ? (
+        <button ref={trigger} type="button" className="pk-field" aria-haspopup="dialog" aria-expanded={open} onClick={() => (open ? close() : show())}>
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span
+              key={selected[0]}
+              className="pk-value"
+              initial={reduced ? { opacity: 0 } : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, y: -14 }}
+              transition={{ duration: reduced ? 0.1 : 0.3, ease: EASE }}
+            >
+              <span className="pk-ico" aria-hidden="true">
+                <Icon />
+              </span>
+              <span className="pk-text">
+                <small>{title}</small>
+                <b>{chosen?.label}</b>
+              </span>
+            </motion.span>
+          </AnimatePresence>
+          <FaChevronDown className="pk-chevron" aria-hidden="true" />
+        </button>
+      ) : (
       <button
         ref={trigger}
         type="button"
@@ -184,6 +218,7 @@ export function Picker({ title, Icon, options, selected, multiple = false, badge
           )}
         </AnimatePresence>
       </button>
+      )}
 
       {phone ? (
         <Overlay open={open} onClose={() => close()} title={title} variant="confirm" footer={actions || undefined}>
