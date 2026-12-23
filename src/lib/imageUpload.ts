@@ -79,6 +79,16 @@ export async function rehostImageUrl(url: string): Promise<string> {
   throw new ImageError(`${REHOST_MESSAGES[body?.code ?? ''] ?? 'Não foi possível baixar a imagem.'} [${ref}]`)
 }
 
+/** A URL já é de uma foto hospedada pelo app (arquivo exportado)? */
+export const isStoredImageUrl = (url: string) => url.startsWith(supabase.storage.from(BUCKET).getPublicUrl('x').data.publicUrl.slice(0, -1))
+
+/** Reaproveita a foto, depois de conferir que ela ainda existe. */
+export async function reuseStoredImage(url: string): Promise<string> {
+  const res = await fetch(url, { method: 'HEAD' }).catch(() => null)
+  if (!res?.ok) throw new ImageError('Essa foto não existe mais no app.')
+  return url
+}
+
 /** Apaga do Storage uma imagem que nenhum item usa (melhor esforço: falhas são ignoradas). */
 export async function removeStoredImage(url: string): Promise<void> {
   const marker = `/${BUCKET}/`

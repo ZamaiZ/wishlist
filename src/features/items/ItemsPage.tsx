@@ -1,12 +1,14 @@
 import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { FaPlus } from 'react-icons/fa6'
+import { FaFileExport, FaFileImport, FaPlus } from 'react-icons/fa6'
 import { useOutletContext, useSearchParams } from 'react-router-dom'
 import { hasContent, type useDraftItems } from '../../hooks/useDraftItems'
 import { useWishlist } from '../../hooks/useWishlist'
 import { Reveal } from '../../motion/Reveal'
 import { CategoriesTab } from '../categories/CategoriesTab'
 import { PageHeader, Skeleton } from '../ui'
+import { ExportDialog } from './import/ExportDialog'
+import { ImportOverlay } from './import/ImportOverlay'
 import { ItemsTab } from './ItemsTab'
 import { NewItems } from './NewItems'
 
@@ -20,7 +22,10 @@ export function ItemsPage() {
   const tab = params.get('aba') === 'categorias' ? 'categorias' : 'itens'
   const { items, categories, error, reload } = useWishlist()
   const [creating, setCreating] = useState(false)
-  const drafts = useOutletContext<ReturnType<typeof useDraftItems>>()
+  const { drafts, imports } = useOutletContext<{ drafts: ReturnType<typeof useDraftItems>; imports: ReturnType<typeof useDraftItems> }>()
+  const [importing, setImporting] = useState(false)
+  const [exporting, setExporting] = useState(false)
+  const reviewing = imports.drafts.filter((d) => d.meta).length
   const pending = drafts.drafts.filter(hasContent).length
 
   // `?novo=1` (vindo da visão geral) abre o cadastro e limpa o endereço
@@ -42,14 +47,27 @@ export function ItemsPage() {
         }
         subtitle="Tudo anotado, sem pressa."
         actions={
-          <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>
-            <FaPlus aria-hidden="true" /> Novo desejo
-            {pending > 0 && (
-              <span className="badge" title="Rascunho em andamento">
-                {pending}
-              </span>
-            )}
-          </button>
+          <>
+            <button type="button" className="btn btn-ghost" onClick={() => setImporting(true)}>
+              <FaFileImport aria-hidden="true" /> Importar
+              {reviewing > 0 && (
+                <span className="badge" title="Importação em revisão">
+                  {reviewing}
+                </span>
+              )}
+            </button>
+            <button type="button" className="btn btn-ghost" disabled={!items?.length} onClick={() => setExporting(true)}>
+              <FaFileExport aria-hidden="true" /> Exportar
+            </button>
+            <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>
+              <FaPlus aria-hidden="true" /> Novo desejo
+              {pending > 0 && (
+                <span className="badge" title="Rascunho em andamento">
+                  {pending}
+                </span>
+              )}
+            </button>
+          </>
         }
       />
       <Reveal className="tabs" role="tablist" aria-label="Seções">
@@ -70,6 +88,8 @@ export function ItemsPage() {
       )}
       {!items || !categories ? !error && <Skeleton /> : <div role="tabpanel">{tab === 'itens' ? <ItemsTab onNew={() => setCreating(true)} /> : <CategoriesTab />}</div>}
       <NewItems open={creating} onClose={() => setCreating(false)} d={drafts} />
+      <ImportOverlay open={importing} onClose={() => setImporting(false)} d={imports} />
+      <ExportDialog open={exporting} onClose={() => setExporting(false)} />
     </>
   )
 }

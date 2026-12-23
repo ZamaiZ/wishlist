@@ -15,24 +15,24 @@ export function ItemFields({ value, categories, onChange }: { value: Fields; cat
   return (
     <>
       <Reveal>
-        <label className="field">
+        <label className="field" data-field="title">
           <span>Título</span>
           <input type="text" maxLength={200} value={value.title} onChange={(e) => onChange({ title: e.target.value })} placeholder="ex.: Cafeteira italiana" />
         </label>
       </Reveal>
       <Reveal>
-        <label className="field">
+        <label className="field" data-field="description">
           <span>Descrição</span>
           <textarea maxLength={2000} value={value.description} onChange={(e) => onChange({ description: e.target.value })} placeholder="Opcional: cor, tamanho, voltagem…" />
           <small className="counter">{value.description.length}/2000</small>
         </label>
       </Reveal>
       <Reveal className="form-row">
-        <label className="field">
+        <label className="field" data-field="price">
           <span>Preço</span>
           <PriceInput value={value.priceCents} onChange={(priceCents) => onChange({ priceCents })} />
         </label>
-        <label className="field">
+        <label className="field" data-field="link">
           <span>Link de referência</span>
           <input type="url" inputMode="url" maxLength={2000} value={value.sourceUrl} onChange={(e) => onChange({ sourceUrl: e.target.value })} placeholder="https://loja.com/produto" aria-invalid={badLink} />
           {badLink && (
@@ -43,7 +43,7 @@ export function ItemFields({ value, categories, onChange }: { value: Fields; cat
         </label>
       </Reveal>
       <Reveal>
-        <fieldset className="pick">
+        <fieldset className="pick" data-field="category">
           <legend>Categoria</legend>
           <div className="chips is-wrap">
             <button type="button" className="chip" aria-pressed={selected === null} onClick={() => onChange({ categoryId: null })}>

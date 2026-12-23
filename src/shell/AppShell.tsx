@@ -34,7 +34,9 @@ function Shell() {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(KEY) === 'collapsed')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState(false)
-  const drafts = useDraftItems() // aqui para sobreviver à troca de página durante upload ou publicação
+  // aqui para sobreviver à troca de página durante upload ou publicação
+  const drafts = useDraftItems()
+  const imports = useDraftItems('wishlist-import')
 
   useEffect(() => {
     let alive = true
@@ -91,7 +93,7 @@ function Shell() {
       <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} email={email} onPassword={() => setPassword(true)} onSignOut={() => void signOut()} />
       <main id="conteudo" ref={main} tabIndex={-1} className="main">
         <div className="page" key={pathname}>
-          <Outlet context={drafts} />
+          <Outlet context={{ drafts, imports }} />
         </div>
       </main>
       <TabBar email={email} onPassword={() => setPassword(true)} onSignOut={() => void signOut()} />

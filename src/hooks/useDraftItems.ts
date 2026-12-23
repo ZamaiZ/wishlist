@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ImageError, isHttpUrl, rehostImageUrl, removeStoredImage, uploadImageFile } from '../lib/imageUpload'
+import { ImageError, isHttpUrl, isStoredImageUrl, rehostImageUrl, removeStoredImage, reuseStoredImage, uploadImageFile } from '../lib/imageUpload'
+import type { ImportMeta } from '../lib/importDraft'
 import type { ItemInput, Priority } from '../types'
 
 export const MAX_DRAFTS = 30
@@ -17,13 +18,15 @@ export type ItemDraft = {
   priority: Priority
   images: DraftImage[]
   open: boolean
+  /** Só em itens vindos de um arquivo importado. */
+  meta?: ImportMeta
 }
 export type DraftState = 'uploading' | 'ready' | 'draft'
 
 const uid = () => crypto.randomUUID()
 export const emptyDraft = (): ItemDraft => ({ id: uid(), title: '', description: '', sourceUrl: '', priceCents: null, categoryId: null, priority: 2, images: [], open: true })
 
-export const hasContent = (d: ItemDraft) => !!(d.title.trim() || d.description.trim() || d.sourceUrl.trim() || d.priceCents != null || d.images.length)
+export const hasContent = (d: ItemDraft) => !!(d.meta || d.title.trim() || d.description.trim() || d.sourceUrl.trim() || d.priceCents != null || d.images.length)
 
 /** Só o título é obrigatório; link preenchido precisa ser válido. Lista vazia = pronto. */
 export function missingOf(d: ItemDraft): string[] {
@@ -36,8 +39,9 @@ export const stateOf = (d: ItemDraft): DraftState =>
   d.images.some((i) => i.status === 'uploading') ? 'uploading' : missingOf(d).length === 0 ? 'ready' : 'draft'
 
 /** Rascunho -> linha do banco. Imagem com erro fica de fora; categoria que não existe mais vira "Sem categoria". */
-export function toRow(d: ItemDraft, categoryIds: Set<string>): ItemInput {
+export function toRow(d: ItemDraft, categoryIds: Set<string>): ItemInput & { purchased_at?: string } {
   return {
+    ...(d.meta?.boughtAt ? { purchased_at: d.meta.boughtAt } : {}),
     title: d.title.trim(),
     description: d.description.trim() || null,
     price_cents: d.priceCents,
@@ -58,9 +62,26 @@ export async function publishDrafts(drafts: ItemDraft[], categoryIds: Set<string
 
 type Saved = { v: 1; savedAt: number; drafts: ItemDraft[] }
 
-function load(): { drafts: ItemDraft[]; savedAt: number | null } {
+/** No máximo 4 envios ao mesmo tempo: uma importação traz centenas de fotos de uma vez. */
+let running = 0
+const waiting: (() => void)[] = []
+async function queued<T>(job: () => Promise<T>): Promise<T> {
+  while (running >= 4) await new Promise<void>((resolve) => waiting.push(resolve))
+  running++
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Saved | null
+    return await job()
+  } finally {
+    running--
+    waiting.shift()?.()
+  }
+}
+
+/** Link de fora é baixado pelo servidor; o que já está no app é só reaproveitado. */
+const fromUrl = (url: string) => (isStoredImageUrl(url) ? reuseStoredImage(url) : rehostImageUrl(url))
+
+function load(key: string): { drafts: ItemDraft[]; savedAt: number | null } {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) ?? 'null') as Saved | null
     if (saved?.v === 1 && Array.isArray(saved.drafts) && saved.drafts.length > 0) {
       return { drafts: saved.drafts.map((d) => ({ ...emptyDraft(), ...d, images: (d.images ?? []).filter((i) => i.status === 'ok' && i.url) })), savedAt: saved.savedAt }
     }
@@ -71,8 +92,8 @@ function load(): { drafts: ItemDraft[]; savedAt: number | null } {
 }
 
 /** Lista de rascunhos de itens: autosave no navegador, upload de imagens (arquivo ou link) e limpeza do Storage. */
-export function useDraftItems() {
-  const initial = useRef(load())
+export function useDraftItems(key = KEY) {
+  const initial = useRef(load(key))
   const [drafts, setDrafts] = useState<ItemDraft[]>(initial.current.drafts)
   const [savedAt, setSavedAt] = useState<number | null>(initial.current.savedAt)
   const [restored, setRestored] = useState(initial.current.savedAt != null)
@@ -84,21 +105,21 @@ export function useDraftItems() {
     const t = setTimeout(() => {
       const meaningful = drafts.filter(hasContent)
       if (meaningful.length === 0) {
-        localStorage.removeItem(KEY)
+        localStorage.removeItem(key)
         setSavedAt(null)
         return
       }
       const now = Date.now()
       const clean = meaningful.map((d) => ({ ...d, images: d.images.filter((i) => i.status === 'ok' && i.url) }))
       try {
-        localStorage.setItem(KEY, JSON.stringify({ v: 1, savedAt: now, drafts: clean } satisfies Saved))
+        localStorage.setItem(key, JSON.stringify({ v: 1, savedAt: now, drafts: clean } satisfies Saved))
         setSavedAt(now)
       } catch {
         /* armazenamento cheio ou bloqueado: segue sem salvar */
       }
     }, 500)
     return () => clearTimeout(t)
-  }, [drafts])
+  }, [drafts, key])
 
   // avisa antes de sair com itens ainda não publicados
   useEffect(() => {
@@ -120,20 +141,20 @@ export function useDraftItems() {
   )
 
   const addImage = useCallback(
-    (id: string, preview: string, job: () => Promise<string>) => {
+    (id: string, preview: string, job: () => Promise<string>, imgId: string = uid()) => {
       const current = draftsRef.current.find((d) => d.id === id)
       if (!current || current.images.length >= MAX_IMAGES) return
-      const imgId = uid()
       const image: DraftImage = { id: imgId, url: null, preview, status: 'uploading' }
       const add = (all: ItemDraft[]) => all.map((d) => (d.id === id && d.images.length < MAX_IMAGES ? { ...d, images: [...d.images, image] } : d))
       draftsRef.current = add(draftsRef.current) // a próxima chamada do mesmo lote precisa enxergar esta imagem
       setDrafts(add)
-      job().then(
+      const exists = () => !!draftsRef.current.find((d) => d.id === id)?.images.some((i) => i.id === imgId)
+      // quem foi removido enquanto esperava a vez nem começa a subir
+      queued(() => (exists() ? job() : Promise.reject(new ImageError('Envio cancelado.')))).then(
         (url) => {
           if (preview.startsWith('blob:')) URL.revokeObjectURL(preview)
           // o cartão ou a imagem podem ter sido removidos enquanto subia: então apaga o arquivo recém-enviado
-          const still = draftsRef.current.find((d) => d.id === id)?.images.some((i) => i.id === imgId)
-          if (!still) return void removeStoredImage(url)
+          if (!exists()) return void removeStoredImage(url)
           patchImage(id, imgId, { url, preview: url, status: 'ok', error: undefined })
         },
         (e: unknown) => patchImage(id, imgId, { status: 'error', error: e instanceof ImageError ? e.message : 'Não foi possível enviar a imagem.' }),
@@ -151,11 +172,24 @@ export function useDraftItems() {
     (id: string, url: string): boolean => {
       const u = url.trim()
       if (!isHttpUrl(u)) return false
-      addImage(id, u, () => rehostImageUrl(u))
+      addImage(id, u, () => fromUrl(u))
       return true
     },
     [addImage],
   )
+
+  /** Importação: envia a foto de um item com um id escolhido antes, para saber depois se ela chegou. */
+  const attach = useCallback(
+    (id: string, imgId: string, source: File | string) =>
+      typeof source === 'string'
+        ? addImage(id, source, () => fromUrl(source), imgId)
+        : addImage(id, URL.createObjectURL(source), () => uploadImageFile(source), imgId),
+    [addImage],
+  )
+  const replaceAll = useCallback((next: ItemDraft[]) => {
+    draftsRef.current = next
+    setDrafts(next)
+  }, [])
 
   const removeImage = useCallback(
     (id: string, imgId: string) => {
@@ -199,11 +233,11 @@ export function useDraftItems() {
 
   const discardAll = useCallback(() => {
     draftsRef.current.forEach((d) => d.images.forEach((i) => i.url && void removeStoredImage(i.url)))
-    localStorage.removeItem(KEY)
+    localStorage.removeItem(key)
     setSavedAt(null)
     setRestored(false)
     setDrafts([emptyDraft()])
-  }, [])
+  }, [key])
 
   /** Depois de publicar: tira os itens publicados da lista, sem apagar as imagens (agora fazem parte dos itens). */
   const removePublished = useCallback((ids: string[]) => {
@@ -213,5 +247,5 @@ export function useDraftItems() {
     })
   }, [])
 
-  return { drafts, savedAt, restored, dismissRestored: () => setRestored(false), patch, addFiles, addUrl, removeImage, makeMain, addCard, duplicate, removeCard, setAllOpen, discardAll, removePublished }
+  return { drafts, savedAt, restored, dismissRestored: () => setRestored(false), patch, replaceAll, attach, addFiles, addUrl, removeImage, makeMain, addCard, duplicate, removeCard, setAllOpen, discardAll, removePublished }
 }

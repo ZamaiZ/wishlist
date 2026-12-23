@@ -29,7 +29,7 @@ export async function handleRehost(input: unknown, ctx: { authHeader?: string; d
   }
   const parsed = bodySchema.safeParse(input)
   if (!parsed.success) return { status: 400, body: { error: 'invalid_request', code: 'invalid_url' }, log: { stage: 'validate' } }
-  if (!(await ctx.deps.rateLimit(`rehost:${admin.email}`, 120, 3600))) {
+  if (!(await ctx.deps.rateLimit(`rehost:${admin.email}`, 600, 3600))) {
     return { status: 429, body: { error: 'rate_limited', code: 'rate_limited' }, log: { stage: 'rate_limit', admin: admin.email } }
   }
   const url = await ctx.deps.rehost(parsed.data.url)
