@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import type { IconType } from 'react-icons'
 import {
   FaArrowPointer, FaArrowRight, FaBroom, FaCheck, FaCircleExclamation, FaCloudArrowDown, FaDownload, FaFileArrowDown, FaFloppyDisk,
-  FaImage, FaImages, FaKeyboard, FaLink, FaMoneyBillWave, FaPencil, FaTags, FaTriangleExclamation, FaXmark,
+  FaImage, FaImages, FaKeyboard, FaLink, FaMoneyBillWave, FaPencil, FaTags, FaTriangleExclamation, FaXmark, FaExclamation,
 } from 'react-icons/fa6'
 import { formatBRL } from '../../../lib/format'
 import { parseImportPrice } from '../../../lib/importPrice'
@@ -295,13 +295,15 @@ function Fix({ t }: SceneProps) {
   return (
     <div className="g-fix">
       <div className={`g-row ${fixed ? 'is-good' : 'is-bad'}`}>
-        <span className="g-thumb">
-          <FaImage />
+        <span className={`tray-item is-${fixed ? 'ready' : 'error'}`}>
+          <span className="tray-photo">
+            <FaImage />
+          </span>
+          <motion.span key={String(fixed)} className="tray-badge" initial={{ scale: 0 }} animate={{ scale: 1 }}>
+            {fixed ? <FaCheck /> : <FaExclamation />}
+          </motion.span>
         </span>
         <b>Cafeteira</b>
-        <motion.span key={String(fixed)} className={`imp-chip is-${fixed ? 'ready' : 'error'}`} initial={{ scale: 0.6 }} animate={{ scale: 1 }}>
-          {fixed ? 'Pronto' : 'Com erro'}
-        </motion.span>
       </div>
       <Pop on={t > 500 && !fixed} className="g-tip is-bad">
         <FaCircleExclamation /> Linha 12 · Preço: “12O” não é um preço.

@@ -10,6 +10,7 @@
   --on-ink: #f6d57a;
   --on-butter: #15332a;
   --danger: #9a3b26;
+  --ok: #2f6b4a;
   --danger-soft: #f6e2d9;
   --shadow-rgb: 21, 51, 42;
   --font-display: 'Instrument Serif', Georgia, serif;
@@ -29,6 +30,7 @@
   --soft: #1b322a;
   --on-ink: #12241e;
   --danger: #ef9a80;
+  --ok: #7fc99a;
   --danger-soft: #3a211a;
   --shadow-rgb: 0, 0, 0;
   color-scheme: dark;

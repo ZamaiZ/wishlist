@@ -2,10 +2,10 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
 /** Funções de api/ que o `pnpm dev` serve como a Vercel serve (o Vite não roda a pasta api/). */
-const DEV_ROUTES = ['rehost-image']
+const DEV_ROUTES = ['rehost-image', 'link-preview']
 
 /**
- * Só no `pnpm dev`: serve /api/rehost-image para colar link de imagem funcionar em localhost.
+ * Só no `pnpm dev`: serve as rotas acima para link de imagem e link de loja funcionarem em localhost.
  * As funções leem SUPABASE_URL / SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY do `.env.local` (valores de `supabase status -o env`).
  */
 function devApi(): Plugin {

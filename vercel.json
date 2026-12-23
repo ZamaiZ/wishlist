@@ -45,6 +45,9 @@
     "api/rehost-image.ts": {
       "maxDuration": 30
     },
+    "api/link-preview.ts": {
+      "maxDuration": 15
+    },
     "api/keepalive.ts": {
       "maxDuration": 10
     }

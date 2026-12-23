@@ -3,13 +3,11 @@ import { MAX_IMAGES, type DraftImage } from '../../hooks/useDraftItems'
 import { useWishlist } from '../../hooks/useWishlist'
 import { updateItem } from '../../lib/api'
 import { ImageError, isHttpUrl, rehostImageUrl, removeStoredImage, uploadImageFile } from '../../lib/imageUpload'
-import { Reveal } from '../../motion/Reveal'
 import { Confirm } from '../../overlay/Confirm'
 import { Overlay } from '../../overlay/Overlay'
 import { useToast } from '../../overlay/Toast'
 import type { Item } from '../../types'
-import { ImageField } from './ImageField'
-import { ItemFields, type Fields } from './ItemFields'
+import { ItemSheet, type Fields } from './sheet/ItemSheet'
 
 const toFields = (i: Item): Fields => ({ title: i.title, description: i.description ?? '', priceCents: i.price_cents, sourceUrl: i.source_url ?? '', categoryId: i.category_id, priority: i.priority })
 const toImages = (i: Item): DraftImage[] => i.images.map((url) => ({ id: crypto.randomUUID(), url, preview: url, status: 'ok' }))
@@ -88,6 +86,7 @@ export function ItemEditor({ item, open, onClose }: { item: Item; open: boolean;
         open={open}
         onClose={onClose}
         title="Editar desejo"
+        variant="drawer"
         canClose={() => {
           if (saving) return false // fechar agora apagaria imagens que estão sendo gravadas
           if (!dirty) return true
@@ -95,9 +94,13 @@ export function ItemEditor({ item, open, onClose }: { item: Item; open: boolean;
           return false
         }}
         footer={
-          <button type="button" className="btn btn-primary" disabled={!ready} onClick={() => void save()}>
-            {saving ? 'Salvando…' : 'Salvar'}
-          </button>
+          <>
+            <span className="spacer" />
+            <span className="sh-hint">Ctrl + Enter</span>
+            <button type="button" className="btn btn-primary" disabled={!ready} onClick={() => void save()}>
+              {saving ? 'Salvando…' : uploading ? 'Enviando…' : 'Salvar'}
+            </button>
+          </>
         }
       >
         {error && (
@@ -105,23 +108,23 @@ export function ItemEditor({ item, open, onClose }: { item: Item; open: boolean;
             {error}
           </p>
         )}
-        <div className="form">
-          <Reveal>
-            <ImageField
-              images={images}
-              onFiles={(files) => files.forEach((f) => addImage(URL.createObjectURL(f), () => uploadImageFile(f)))}
-              onUrl={(u) => {
-                const url = u.trim()
-                if (!isHttpUrl(url)) return false
-                addImage(url, () => rehostImageUrl(url))
-                return true
-              }}
-              onRemove={(id) => setImages((all) => all.filter((i) => i.id !== id))}
-              onMain={(id) => setImages((all) => [...all.filter((i) => i.id === id), ...all.filter((i) => i.id !== id)])}
-            />
-          </Reveal>
-          <ItemFields value={fields} categories={categories ?? []} onChange={(p) => setFields((f) => ({ ...f, ...p }))} />
-        </div>
+        <ItemSheet
+          id={`edit:${item.id}`}
+          value={fields}
+          images={images}
+          categories={categories ?? []}
+          onChange={(p) => setFields((f) => ({ ...f, ...p }))}
+          onFiles={(files) => files.forEach((f) => addImage(URL.createObjectURL(f), () => uploadImageFile(f)))}
+          onUrl={(u) => {
+            const url = u.trim()
+            if (!isHttpUrl(url)) return false
+            addImage(url, () => rehostImageUrl(url))
+            return true
+          }}
+          onRemove={(id) => setImages((all) => all.filter((i) => i.id !== id))}
+          onMain={(id) => setImages((all) => [...all.filter((i) => i.id === id), ...all.filter((i) => i.id !== id)])}
+          onSubmit={() => void save()}
+        />
       </Overlay>
 
       <Confirm

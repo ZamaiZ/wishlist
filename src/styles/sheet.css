@@ -1,0 +1,99 @@
+/* ---------- ficha de um desejo ---------- */
+.sh { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; min-width: 0; border-radius: 14px; outline: 2px dashed transparent; outline-offset: 6px; transition: outline-color 0.2s ease; }
+.sh.is-over { outline-color: var(--butter); }
+.sh-head { display: flex; align-items: center; gap: 0.9rem; }
+
+.sh-cover { position: relative; flex: none; width: 92px; height: 92px; }
+.sh-cover-btn { display: grid; place-items: center; width: 100%; height: 100%; padding: 0; overflow: hidden; border: 1.5px dashed var(--butter); border-radius: 20px; background: var(--surface); color: var(--accent-text); font-size: 1.5rem; transition: transform 0.25s var(--ease), background-color 0.2s ease; }
+.sh-cover-btn:hover:not(:disabled) { background: var(--soft); }
+.sh-cover-btn:active:not(:disabled) { transform: scale(0.95); }
+.sh-cover-btn.has-image { border: 0; animation: sh-pop 0.45s var(--ease); }
+.sh-cover-btn img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; }
+.sh-cover-btn.is-uploading img { opacity: 0.4; }
+.sh-cover-state { grid-area: 1 / 1; display: grid; place-items: center; width: 100%; height: 100%; }
+.sh-cover-state.is-error { background: color-mix(in srgb, var(--danger-soft) 85%, transparent); color: var(--danger); }
+.sh-cover-plus { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--bg); border-radius: 50%; background: var(--butter); color: var(--on-butter); font-size: 0.65rem; pointer-events: none; }
+.sh-x { position: absolute; top: -6px; right: -6px; z-index: 1; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); font-size: 0.68rem; }
+@keyframes sh-pop { from { transform: scale(0.82); opacity: 0.3; } 60% { transform: scale(1.04); } }
+
+.sh-main { flex: 1; min-width: 0; display: grid; gap: 0.3rem; }
+.sh-title input { width: 100%; padding: 0.1rem 0; border: 0; border-bottom: 1.5px solid var(--line); border-radius: 0; background: none; font-family: var(--font-display); font-size: 1.75rem; line-height: 1.2; transition: border-color 0.2s ease; }
+.sh-title input:focus { outline: none; border-bottom-color: var(--butter); }
+.sh-price .price-input input { width: 100%; min-height: 36px; padding: 0 0 0 2rem; border: 0; background: none; font: 500 1.2rem var(--font-mono); font-variant-numeric: tabular-nums; }
+.sh-price .price-input input:focus { outline: none; }
+.sh-price:focus-within .price-prefix { color: var(--accent-text); }
+.sh-price .price-prefix { left: 0; }
+.sh-main.is-busy .sh-title, .sh-main.is-busy .sh-price { border-radius: 8px; background: linear-gradient(100deg, transparent 30%, var(--soft) 50%, transparent 70%) 0 0 / 220% 100%; animation: shimmer 1.2s linear infinite; }
+.sh .is-filled { border-radius: 10px; animation: sh-filled 1.4s var(--ease); }
+@keyframes sh-filled { 0%, 30% { box-shadow: 0 0 0 3px var(--butter); } 100% { box-shadow: 0 0 0 3px transparent; } }
+
+.sh-strip { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; padding: 4px 0 0; list-style: none; }
+.sh-strip li { position: relative; width: 56px; height: 56px; }
+.sh-strip-img { position: relative; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; overflow: hidden; border: 2px solid transparent; border-radius: 12px; background: var(--soft); }
+.sh-strip-img img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; }
+.sh-strip-img > svg { grid-area: 1 / 1; z-index: 1; }
+.sh-strip-img .sh-star { position: absolute; left: 3px; bottom: 3px; color: var(--butter); font-size: 0.7rem; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7)); }
+.sh-strip .is-main .sh-strip-img { border-color: var(--butter); }
+.sh-strip .is-uploading img { opacity: 0.4; }
+.sh-strip .is-error .sh-strip-img { border-color: var(--danger); color: var(--danger); }
+.sh-strip .sh-x { width: 22px; height: 22px; font-size: 0.6rem; }
+
+.sh-linkrow { display: flex; gap: 0.5rem; }
+.sh-link { position: relative; flex: 1; min-width: 0; display: block; }
+.sh-link svg { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.sh-link input, .sh-note textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 1rem; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+.sh-link input { height: 46px; padding: 0 0.8rem 0 2.4rem; }
+.sh-link input:focus, .sh-note textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--butter) 55%, transparent); }
+.sh-paste { display: grid; flex: none; place-items: center; width: 46px; height: 46px; padding: 0; border: 1.5px dashed var(--butter); border-radius: 12px; background: none; color: var(--accent-text); transition: transform 0.2s var(--ease), background-color 0.2s ease; }
+.sh-paste:hover:not(:disabled), .sh.is-over .sh-paste { background: var(--soft); }
+.sh-paste:active:not(:disabled) { transform: scale(0.92); }
+.sh-paste:disabled { opacity: 0.45; }
+.sh-paste.is-ok { border-style: solid; border-color: var(--ok); color: var(--ok); }
+.sh-status { margin: -0.35rem 0 0; color: var(--muted); font-size: 0.8rem; }
+.sh-status:empty { position: absolute; }
+
+.sh-set { min-width: 0; margin: 0; padding: 0; border: 0; }
+.sh-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.sh-chips .chip { min-height: 32px; padding: 0 0.6rem; font-size: 0.8rem; }
+.sh-priority { justify-self: stretch; }
+.sh .sh-priority button { flex: 1; }
+.sh-note { display: grid; gap: 0.2rem; }
+.sh-note textarea { display: block; min-height: 46px; max-height: 12rem; padding: 0.65rem 0.85rem; resize: none; field-sizing: content; }
+.sh-note small { justify-self: end; color: var(--muted); font-size: 0.75rem; }
+
+.sh.err-title [data-field='title'] input { border-bottom-color: var(--danger); }
+.sh.err-price [data-field='price'], .sh.err-photos [data-field='photos'] { border-radius: 20px; box-shadow: 0 0 0 3px var(--danger-soft), 0 0 0 1px var(--danger); }
+.sh.err-price [data-field='price'] { border-radius: 8px; }
+.sh.err-link [data-field='link'] input, .sh.err-description [data-field='description'] textarea, .sh [data-field='link'] input[aria-invalid='true'] { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
+.sh.err-category [data-field='category'] .chip { border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); }
+
+/* ---------- bandeja ---------- */
+.tray { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 0.55rem; margin: 0 -1.1rem 0.9rem; padding: 0.7rem 1.1rem; overflow-x: auto; scrollbar-width: none; background: var(--bg); border-bottom: 1px dashed var(--line); }
+.tray:first-child { margin-top: -0.9rem; }
+.tray-item { position: relative; flex: none; width: 52px; height: 52px; padding: 4px; border: 0; border-radius: 50%; background: none; --ring: var(--line); }
+.tray-item.is-ready { --ring: var(--ok); }
+.tray-item.is-warning { --ring: var(--butter); }
+.tray-item.is-error { --ring: var(--danger); }
+.tray-item.is-skipped { opacity: 0.5; }
+.tray-mark { position: absolute; inset: 0; border-radius: 50%; background: var(--soft); box-shadow: 0 0 0 1px var(--ink); }
+.tray-photo { position: relative; display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border: 2px solid var(--ring); border-radius: 50%; background: var(--surface); color: var(--muted); }
+.tray-photo img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.tray-badge { position: absolute; right: -1px; bottom: -1px; display: grid; place-items: center; width: 19px; height: 19px; border: 2px solid var(--bg); border-radius: 50%; background: var(--ring); color: var(--bg); font-size: 0.55rem; }
+.is-warning .tray-badge { color: var(--on-butter); }
+.is-uploading .tray-badge, .is-skipped .tray-badge { color: var(--ink); }
+.tray-add { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 1.5px dashed var(--line); border-radius: 50%; background: none; color: var(--muted); }
+.tray-add:hover { border-color: var(--butter); color: var(--ink); }
+
+.sh-hint { color: var(--muted); font-size: 0.74rem; white-space: nowrap; }
+.sh-all { display: block; margin: 0.9rem auto 0; }
+
+@media (max-width: 719px) {
+  .sh { gap: 0.7rem; }
+  .sh-cover { width: 80px; height: 80px; }
+  .sh-title input { font-size: 1.55rem; }
+  /* duas linhas que rolam de lado: tudo à mão sem empurrar o resto para baixo */
+  .sh-chips { position: relative; display: grid; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: max-content; margin-inline: -1.1rem; padding: 2px 1.1rem; overflow-x: auto; scrollbar-width: none; }
+  .sh-chips .chip { min-height: 38px; justify-content: center; }
+  .sh .sh-priority button { min-height: 40px; }
+  .sh-hint { display: none; }
+}

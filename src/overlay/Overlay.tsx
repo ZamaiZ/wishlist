@@ -13,8 +13,8 @@ export type OverlayProps = {
   onClose: () => void
   title: string
   subtitle?: ReactNode
-  /** `full` ocupa a tela; `confirm` é um painel pequeno. No celular os dois sobem de baixo. */
-  variant?: 'full' | 'confirm'
+  /** `full` ocupa a tela; `drawer` é a gaveta à direita; `confirm` é um painel pequeno. No celular todos sobem de baixo. */
+  variant?: 'full' | 'drawer' | 'confirm'
   tools?: ReactNode
   footer?: ReactNode
   /** Devolver `false` segura o overlay (quem chama mostra a pergunta). Vale para voltar, Esc, X, fundo e arraste. */
@@ -53,8 +53,9 @@ function Panel({ onClose, title, subtitle, variant = 'full', tools, footer, canC
     if (shouldDismiss(info.offset.y, info.velocity.y)) close()
   }
 
-  const hidden = reduced ? { opacity: 0 } : phone ? { y: '105%' } : variant === 'confirm' ? { opacity: 0, y: 18, scale: 0.96 } : { opacity: 0, y: 44 }
-  const transition = reduced ? { duration: 0.12 } : phone ? ({ type: 'spring', stiffness: 380, damping: 38, mass: 0.9 } as const) : { duration: 0.36, ease: EASE }
+  const side = variant === 'drawer' && !phone
+  const hidden = reduced ? { opacity: 0 } : phone ? { y: '105%' } : side ? { x: '100%' } : variant === 'confirm' ? { opacity: 0, y: 18, scale: 0.96 } : { opacity: 0, y: 44 }
+  const transition = reduced ? { duration: 0.12 } : phone || side ? ({ type: 'spring', stiffness: 380, damping: 38, mass: 0.9 } as const) : { duration: 0.36, ease: EASE }
 
   return (
     <div className={`ov ov-${variant}`} style={{ pointerEvents: present ? 'auto' : 'none' }}>
@@ -67,10 +68,10 @@ function Panel({ onClose, title, subtitle, variant = 'full', tools, footer, canC
         tabIndex={-1}
         className="ov-panel"
         initial={hidden}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
+        animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
         exit={hidden}
         transition={transition}
-        drag="y"
+        drag={side ? false : 'y'}
         dragControls={controls}
         dragListener={false}
         dragConstraints={{ top: 0, bottom: 0 }}

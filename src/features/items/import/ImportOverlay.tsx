@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { FaArrowDown, FaArrowLeft, FaArrowRight, FaCircleQuestion, FaImages, FaRotateLeft, FaTrash } from 'react-icons/fa6'
 import { publishDrafts, type useDraftItems } from '../../../hooks/useDraftItems'
 import { useWishlist } from '../../../hooks/useWishlist'
@@ -8,7 +8,8 @@ import { buildTemplate, downloadText, parseWishlist } from '../../../lib/wishlis
 import { Confirm } from '../../../overlay/Confirm'
 import { Overlay } from '../../../overlay/Overlay'
 import { Guide } from './Guide'
-import { ReviewRow, type Jump } from './ReviewRow'
+import { Tray } from '../sheet/Tray'
+import { ReviewItem, type Jump } from './ReviewItem'
 import { EMPTY_SOURCE, SourceStep, sourceText, type Source } from './SourceStep'
 import { ConfirmStep, DoneStep } from './Summary'
 import '../../../styles/import.css'
@@ -51,6 +52,30 @@ export function ImportOverlay({ open, onClose, d }: Props) {
   const withError = count('error')
   const view = step === 'done' ? 'done' : !imported.length ? 'source' : step === 'confirm' && selected.length ? 'confirm' : 'review'
   const stepIndex = view === 'source' ? 0 : view === 'review' ? 1 : 2
+
+  const shown = statuses.filter((s) => matches(s.status, filter) || s.draft.id === openId)
+  const active = (shown.find((s) => s.draft.id === openId) ?? shown[0])?.draft
+
+  // a seleção gruda: corrigir um item não pula para outro
+  useEffect(() => {
+    if (view === 'review' && active && openId !== active.id) setOpenId(active.id)
+  }, [view, active, openId])
+
+  function select(id: string | null) {
+    setJump(null)
+    setOpenId(id)
+  }
+
+  function choose(next: Filter) {
+    setFilter(next)
+    if (!statuses.some((s) => s.draft.id === openId && matches(s.status, next))) select(statuses.find((s) => matches(s.status, next))?.draft.id ?? null)
+  }
+
+  function remove(id: string) {
+    const at = shown.findIndex((s) => s.draft.id === id)
+    select((shown[at + 1] ?? shown[at - 1])?.draft.id ?? null)
+    d.removeCard(id)
+  }
 
   function close() {
     if (step === 'done') setStep('review')
@@ -173,7 +198,7 @@ export function ImportOverlay({ open, onClose, d }: Props) {
         onClose={close}
         canClose={() => !saving}
         title="Importar itens"
-        subtitle="Vários desejos de uma vez, a partir de um arquivo."
+        variant="drawer"
         tools={
           <button type="button" className="icon-btn" aria-label="Como preencher" title="Como preencher" onClick={() => setGuide(true)}>
             <FaCircleQuestion aria-hidden="true" />
@@ -219,7 +244,7 @@ export function ImportOverlay({ open, onClose, d }: Props) {
             <div className="imp-tools">
               <div className="chips is-wrap" role="group" aria-label="Filtrar itens">
                 {FILTERS.filter((f) => f.id === 'all' || f.id === filter || count(f.id) > 0).map((f) => (
-                  <button key={f.id} type="button" className={`chip imp-filter is-${f.id}`} aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
+                  <button key={f.id} type="button" className={`chip imp-filter is-${f.id}`} aria-pressed={filter === f.id} onClick={() => choose(f.id)}>
                     <b className="mono">{count(f.id)}</b> {f.label}
                   </button>
                 ))}
@@ -241,26 +266,25 @@ export function ImportOverlay({ open, onClose, d }: Props) {
                 }}
               />
             </div>
-            <div className="drafts">
-              {statuses
-                .filter((s) => matches(s.status, filter) || s.draft.id === openId)
-                .map(({ draft }) => (
-                  <ReviewRow
-                    key={draft.id}
-                    draft={draft}
-                    categories={list}
-                    d={d}
-                    open={openId === draft.id}
-                    jump={jump?.id === draft.id ? jump : null}
-                    onToggle={() => {
-                      setJump(null)
-                      setOpenId((id) => (id === draft.id ? null : draft.id))
-                    }}
-                    onJump={(field) => goTo(draft.id, field)}
-                    onRetry={() => retryPhotos([])}
-                  />
-                ))}
-            </div>
+            {active && (
+              <>
+                <Tray
+                  items={shown.map(({ draft, status }) => ({ id: draft.id, label: draft.title.trim() || 'Sem nome', cover: draft.images.find((i) => i.status !== 'error')?.preview, status }))}
+                  selected={active.id}
+                  onSelect={select}
+                />
+                <ReviewItem
+                  key={active.id}
+                  draft={active}
+                  categories={list}
+                  d={d}
+                  jump={jump?.id === active.id ? jump : null}
+                  onJump={(field) => goTo(active.id, field)}
+                  onRetry={() => retryPhotos([])}
+                  onRemove={() => remove(active.id)}
+                />
+              </>
+            )}
           </>
         )}
 
