@@ -17,7 +17,7 @@ export function ItemsTab({ onNew }: { onNew: () => void }) {
   const [openId, setOpenId] = useState<string | null>(null)
   const [filters, setFilters] = useState<FilterState>({ query: '', categoryId: null, status: 'pending', sort: 'priority' })
 
-  // só o que o usuário abriu ou fechou; o resto segue o padrão (primeira categoria aberta)
+  // só o que o usuário abriu ou fechou; o resto segue o padrão (tudo fechado)
   const [toggled, setToggled] = useState<Record<string, boolean>>({})
 
   if (!items || !categories) return null
@@ -69,11 +69,11 @@ export function ItemsTab({ onNew }: { onNew: () => void }) {
         ) : filters.status === 'bought' ? (
           <ul className="rows">{shown.map(row)}</ul>
         ) : (
-          groupByCategory(shown, categories).map((g, index) => {
+          groupByCategory(shown, categories).map((g) => {
             const id = g.category?.id ?? 'none'
             // na busca tudo abre, para nenhum resultado ficar escondido; as escolhas da busca ficam à parte
             const key = searching ? `busca:${id}` : id
-            const open = toggled[key] ?? (searching || index === 0)
+            const open = toggled[key] ?? searching
             return (
               <CategoryGroup key={id} group={g} open={open} onToggle={() => setToggled((t) => ({ ...t, [key]: !open }))}>
                 {g.items.map(row)}
